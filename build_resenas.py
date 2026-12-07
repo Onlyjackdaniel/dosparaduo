@@ -33,7 +33,7 @@ GTAG = CSP + """
 <script src="../assets/consent.js" defer></script>
 <script src="../assets/analytics-events.js" defer></script>"""
 
-SELECCION = ["Radical Rabbit Stew","Split Fiction","Borderlands 2","Blanc","We Were Here Too","We Were Here Expeditions: The FriendShip","SUPER CRAZY RHYTHM CASTLE","Stumble Guys","Screencheat","Sagrada","Pummel Party","Move or Die","Portal 2","Overcooked! All You Can Eat","METAL SLUG 3","METAL SLUG","Keep Talking and Nobody Explodes","Exploding Kittens 2","Disney Epic Mickey 2: The Power of Two","Biped","Bloons TD 6","It Takes Two","Cuphead","The Typing of The Dead: Overkill","VVVVVV","Resident Evil Requiem","The Stanley Parable: Ultra Deluxe","A Game About Digging A Hole","Bongo Cat","FUCK HITLER","Tiny Pasture","A Park Full of Cats","A Shelter Full of Cats","The Room Two","Resident Evil 3","Resident Evil 2","Ori and the Blind Forest: Definitive Edition","The Last Campfire","Ghost of Tsushima DIRECTOR'S CUT","Dofamine","Spirit City: Lofi Sessions","God of War Ragnarok","Florence","A Castle Full of Cats","A Building Full of Cats","Cats in Time","Bendy and the Dark Revival","Resident Evil Village","Sekiro: Shadows Die Twice - GOTY Edition","God of War","Marvel's Spider-Man Remastered","Resident Evil 4"]
+SELECCION = ["Radical Rabbit Stew","Split Fiction","Borderlands 2","Blanc","We Were Here Too","We Were Here Expeditions: The FriendShip","SUPER CRAZY RHYTHM CASTLE","Stumble Guys","Screencheat","Sagrada","Pummel Party","Move or Die","Portal 2","Overcooked! All You Can Eat","METAL SLUG 3","METAL SLUG","Keep Talking and Nobody Explodes","Exploding Kittens 2","Disney Epic Mickey 2: The Power of Two","Biped","Bloons TD 6","It Takes Two","Cuphead","The Typing of The Dead: Overkill","VVVVVV","Resident Evil Requiem","The Stanley Parable: Ultra Deluxe","A Game About Digging A Hole","Bongo Cat","FUCK HITLER","Tiny Pasture","A Park Full of Cats","A Shelter Full of Cats","The Room Two","Resident Evil 3","Resident Evil 2","Ori and the Blind Forest: Definitive Edition","The Last Campfire","Ghost of Tsushima DIRECTOR'S CUT","Dofamine","Spirit City: Lofi Sessions","God of War Ragnarok","Florence","A Castle Full of Cats","A Building Full of Cats","Cats in Time","Bendy and the Dark Revival","Resident Evil Village","Sekiro: Shadows Die Twice - GOTY Edition","God of War","Marvel's Spider-Man Remastered","Resident Evil 4","Castle Crashers"]
 
 EXTRAS = ["OBS Studio","3DMark","Banana","My Name is Mayo","My Name is Mayo 2","My Name is Mayo 3","Achievement Clicker 2018","Cookie Clicker","Duck Simulator 2","A Story About Farting"]
 
@@ -193,6 +193,15 @@ def sanitize_html(s):
     return des_guionar(''.join(p.out))
 
 reviews = json.loads((ROOT/'reviews_jack_raw.json').read_text(encoding='utf-8'))
+# Reseñas de Jack que NO se pueden publicar en Steam (juego de la biblioteca familiar): viven en
+# reviews_jack_manual.json, que actualizar_resenas_steam.py no toca. Si el juego ya tiene reseña en
+# Steam (mismo appid), manda la de Steam. Campo extra: "manual": true.
+_man = ROOT / 'reviews_jack_manual.json'
+if _man.exists():
+    _have = {str(x['appid']) for x in reviews}
+    for _m in json.loads(_man.read_text(encoding='utf-8')):
+        if str(_m['appid']) not in _have:
+            reviews.append(_m)
 for _r in reviews:
     _r['nombre'] = _r['nombre'].replace('\u2014','-').replace('\u2013','-')
 idx = {norm(r['nombre']): r for r in reviews}
@@ -429,7 +438,7 @@ __NAV__
     <img src="__CAPSULE__" width="460" height="215" alt="Carátula de __NOMBRE_ESC__" onerror="this.style.display='none'">
     <div class="meta-row">
       <span class="chip __RECCLASS__">__RECTXT__</span>
-      <span class="chip">__HORAS__ hrs jugadas</span>
+      __HORASCHIP__
       <span class="chip">__FECHA__</span>
     </div>
   </div>
@@ -438,7 +447,7 @@ __NAV__
       <span class="ptag">▮ PLAYER 1 · ÉL</span>
       <h2>Su reseña</h2>
       <div class="rbody">__CONTENIDO__</div>
-      <a class="steam-link fx-btn" href="__STEAMURL__" target="_blank" rel="noopener">Ver en Steam ↗</a>
+      __STEAMLINK__
     </article>
     <aside class="rcard p2 fx-spot" style="--spot-rgb:var(--p2-rgb)">
       <span class="ptag">▮ PLAYER 2 · ELLA</span>
@@ -549,10 +558,10 @@ def render_page(r, solo=False):
         .replace('__SCHEMA__', schema)
         .replace('__RECCLASS__', 'rec' if rec else 'norec')
         .replace('__RECTXT__', '<svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#thumbs-up"/></svg> Recomendado' if rec else '<svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#thumbs-down"/></svg> No recomendado')
-        .replace('__HORAS__', r['horas'] or '?')
+        .replace('__HORASCHIP__', '' if r.get('manual') else f'<span class="chip">{r["horas"] or "?"} hrs jugadas</span>')
         .replace('__FECHA__', fecha_es(r['fecha']))
         .replace('__CONTENIDO__', sanitize_html(r['html']))
-        .replace('__STEAMURL__', f"https://steamcommunity.com/id/Onlyjackdaniel/recommended/{app}/")
+        .replace('__STEAMLINK__', '' if r.get('manual') else f'<a class="steam-link fx-btn" href="https://steamcommunity.com/id/Onlyjackdaniel/recommended/{app}/" target="_blank" rel="noopener">Ver en Steam ↗</a>')
         .replace('__PATITAS__', patitas_html(s))
             .replace('__VIDEO__', video_html)
         .replace('__VIDEOSCHEMA__', videoschema))
@@ -569,7 +578,7 @@ def card(r, mini=False):
     return f"""<a class="{cls}" href="{s}.html" data-nombre="{htmlmod.escape(norm(nombre))}"{vid}>
       <div class="gimg"><img src="{cap}" width="460" height="215" alt="Carátula de {htmlmod.escape(nombre)}" loading="lazy" onerror="this.parentElement.classList.add('noimg')">{badge}</div>
       <div class="ginfo"><h3>{htmlmod.escape(nombre)}</h3>
-      <p><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#{'thumbs-up' if r['voto']=='up' else 'thumbs-down'}"/></svg> · {r['horas']} hrs · {fecha_es(r['fecha'])}</p></div>
+      <p><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#{'thumbs-up' if r['voto']=='up' else 'thumbs-down'}"/></svg> · {'' if r.get('manual') else str(r['horas']) + ' hrs · '}{fecha_es(r['fecha'])}</p></div>
     </a>"""
 
 oficiales = [r for r in reviews if norm(r['nombre']) in ANAHI]
