@@ -196,15 +196,28 @@ reviews = json.loads((ROOT/'reviews_jack_raw.json').read_text(encoding='utf-8'))
 # Reseñas de Jack que NO se pueden publicar en Steam (juego de la biblioteca familiar): viven en
 # reviews_jack_manual.json, que actualizar_resenas_steam.py no toca. Si el juego ya tiene reseña en
 # Steam (mismo appid), manda la de Steam. Campo extra: "manual": true.
+# Juegos que NO están en Steam (p. ej. The Legend of Zelda: Ocarina of Time, de Switch 2): entrada
+# manual SIN "appid", con su "portada" (ruta dentro del sitio, proporción 460x215), su "plataforma"
+# (etiqueta del buscador del índice, en lugar de STEAM) y, opcional, "sameAs" (página oficial del
+# juego, verificada en vivo). Sin appid no hay enlace ni sameAs a Steam.
 _man = ROOT / 'reviews_jack_manual.json'
 if _man.exists():
     _have = {str(x['appid']) for x in reviews}
     for _m in json.loads(_man.read_text(encoding='utf-8')):
-        if str(_m['appid']) not in _have:
+        if not _m.get('appid') or str(_m['appid']) not in _have:
             reviews.append(_m)
 for _r in reviews:
     _r['nombre'] = _r['nombre'].replace('\u2014','-').replace('\u2013','-')
 idx = {norm(r['nombre']): r for r in reviews}
+
+def portada(r, absoluta=False):
+    """Carátula 460x215 de una reseña. Las de Steam salen del CDN de Steam (por appid); las de
+    juegos fuera de Steam traen "portada", una ruta dentro del sitio: relativa para las páginas
+    de /resenas/ y absoluta para og:image."""
+    if r.get('portada'):
+        ruta = r['portada'].lstrip('/')
+        return f"{BASE}/{ruta}" if absoluta else f"../{ruta}"
+    return f"https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{r['appid']}/header.jpg"
 
 def buscar(nombres):
     out = []
@@ -358,7 +371,7 @@ PAGE = """<!DOCTYPE html>
 <meta property="og:title" content="Reseña: __NOMBRE__ | Dos para Duo">
 <meta property="og:description" content="__DESC__">
 <meta property="og:type" content="article">
-<meta property="og:image" content="__CAPSULE__">
+<meta property="og:image" content="__OGIMAGE__">
 <link rel="canonical" href="__URL__">
 <script type="application/ld+json">__SCHEMA__</script>
 <script type="application/ld+json">__BREADCRUMB__</script>
@@ -471,8 +484,8 @@ VIDEO_BLOCK = """<section class="video-sec">
   </section>"""
 
 def render_page(r, solo=False):
-    nombre = r['nombre']; s = slug(nombre); app = r['appid']
-    cap = f"https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{app}/header.jpg"
+    nombre = r['nombre']; s = slug(nombre); app = r.get('appid')
+    cap = portada(r)
     rec = r['voto'] == 'up'
     desc = excerpt(r['html'])
     url = f"{BASE}/resenas/{s}.html"
@@ -500,7 +513,11 @@ def render_page(r, solo=False):
     # (es el diferencial del sitio: dos perspectivas). itemReviewed con sameAs a Steam y
     # datePublished real (se omite si la reseña no trae año, para no inventar).
     _pub = {"@type":"Organization","name":"Dos para Duo","sameAs":"https://www.youtube.com/channel/UCgb9fFANiLW5zgiPVXBRBdw"}
-    _item = {"@type":"VideoGame","name":nombre,"sameAs":f"https://store.steampowered.com/app/{app}/"}
+    _item = {"@type":"VideoGame","name":nombre}
+    if app:
+        _item["sameAs"] = f"https://store.steampowered.com/app/{app}/"
+    elif r.get('sameAs'):
+        _item["sameAs"] = r['sameAs']
     p1_review = {"@context":"https://schema.org","@type":"Review","itemReviewed":_item,
                  "author":{"@type":"Person","name":"Jack de Dos para Duo"},"publisher":_pub,
                  "inLanguage":"es","reviewBody":desc}
@@ -521,7 +538,7 @@ def render_page(r, solo=False):
     _rel_titulo, _rel = RELACIONADOS.get(s, ('', []))
     relacionados = ('<section class="rel-sec">\n    <h2>' + _rel_titulo + '</h2>\n    <div class="rel-grid">' + ''.join(
         f'<a class="rel-card fx-spot" href="{slug(o["nombre"])}.html">'
-        f'<img src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{o["appid"]}/header.jpg" '
+        f'<img src="{portada(o)}" '
         f'width="460" height="215" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
         f'<span>{htmlmod.escape(o["nombre"])}</span></a>' for o in _rel) + '</div>\n  </section>') if _rel else ''
     vid = VIDEOS.get(norm(nombre))
@@ -553,6 +570,7 @@ def render_page(r, solo=False):
         .replace('__NOMBRE_ESC__', htmlmod.escape(nombre))
         .replace('__NOMBRE__', htmlmod.escape(nombre))
         .replace('__DESC__', htmlmod.escape(desc))
+        .replace('__OGIMAGE__', portada(r, absoluta=True))
         .replace('__CAPSULE__', cap)
         .replace('__URL__', url)
         .replace('__SCHEMA__', schema)
@@ -570,8 +588,8 @@ def render_page(r, solo=False):
 
 # ---------- galería ----------
 def card(r, mini=False):
-    nombre = r['nombre']; s = slug(nombre); app = r['appid']
-    cap = f"https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{app}/header.jpg"
+    nombre = r['nombre']; s = slug(nombre)
+    cap = portada(r)
     vid = ' data-video="1"' if VIDEOS.get(norm(nombre)) else ''
     badge = '<span class="vbadge"><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#play"/></svg> EN EL CANAL</span>' if VIDEOS.get(norm(nombre)) else ''
     cls = 'gcard mini reveal fx-spot' if mini else 'gcard reveal fx-spot'
@@ -720,7 +738,7 @@ function waveList(){
         const n=g.d;
         const ix=n.toLowerCase().indexOf(txt);
         const rot=ix>-1?n.slice(0,ix)+'<b>'+n.slice(ix,ix+txt.length)+'</b>'+n.slice(ix+txt.length):n;
-        return `<a href="${g.s}.html" style="--wd:${i*70}ms;--wx:${i%2?'40px':'-40px'}">▸ ${rot}<small>${g.v?'EN EL CANAL':'STEAM'}</small></a>`;
+        return `<a href="${g.s}.html" style="--wd:${i*70}ms;--wx:${i%2?'40px':'-40px'}">▸ ${rot}<small>${g.v?'EN EL CANAL':(g.p||'STEAM')}</small></a>`;
       }).join('')
     : '<span class="nada">▮ SIN RESULTADOS EN ESTA MAQUINA ▮</span>';
   wl.classList.remove('on');void wl.offsetWidth;wl.classList.add('on');
@@ -773,7 +791,15 @@ _itemlist = json.dumps({
     "itemListElement":[{"@type":"ListItem","position":i+1,"url":f"{BASE}/resenas/{s}.html","name":n}
                        for i,(n,s) in enumerate(allpages)]
 }, ensure_ascii=False).replace('<', '\\u003c')  # blinda contra un </script> en un nombre
-_allgames = json.dumps([{"n":norm(n),"d":n,"s":s,"v":1 if VIDEOS.get(norm(n)) else 0}
+# Etiqueta del buscador del índice: EN EL CANAL si hay video; si no, STEAM, salvo las reseñas de
+# juegos fuera de Steam, que traen su "plataforma" (campo "p", solo cuando existe).
+_por_slug = {slug(r['nombre']): r for r in juntos + extras + solo}
+def _g_buscador(n, s):
+    g = {"n":norm(n),"d":n,"s":s,"v":1 if VIDEOS.get(norm(n)) else 0}
+    if _por_slug.get(s, {}).get('plataforma'):
+        g["p"] = _por_slug[s]['plataforma']
+    return g
+_allgames = json.dumps([_g_buscador(n, s)
                         for n,s in allpages], ensure_ascii=False).replace('<', '\\u003c')
 index_html = (INDEX
     .replace('<head>', '<head>\n' + GTAG, 1)
@@ -812,6 +838,7 @@ sm += '\n'.join(f'  <url><loc>{u}</loc></url>' for u in urls) + '\n</urlset>'
 # a mano, se regenera aquí.
 _blog_md = '\n'.join(f"- [{b['titulo']}]({b['url']})" for b in BLOGS) or '- (sin entradas todavía)'
 _lista_md = '\n'.join(f"- [{l['titulo']}]({l['url']})" for l in LISTAS) or '- (sin listas todavía)'
+_n_steam = sum(1 for r in juntos + extras + solo if not r.get('manual'))  # las demás, solo en el sitio
 LLMS = f"""# Dos para Duo
 
 > Dos para Duo es un canal de YouTube de gaming en español (México) donde una pareja juega en cooperativo: él (Player 1, gamer veterano) y ella (Player 2, gamer en formación). Publican gameplay, reacciones, retos y reseñas de videojuegos desde dos perspectivas distintas.
@@ -822,7 +849,7 @@ Sitio web: {BASE}/
 ## Contenido principal
 
 - [Inicio]({BASE}/): presentación del canal, últimos videos y quiénes somos.
-- [Reseñas de videojuegos]({BASE}/resenas/): {len(allpages)} reseñas de juegos publicadas en Steam, {len(oficiales)} de ellas jugadas en pareja con la reseña de Player 1 y Player 2. Cada juego tiene su página con la reseña completa, horas jugadas, veredicto (recomendado o no) y el video del canal cuando existe.
+- [Reseñas de videojuegos]({BASE}/resenas/): {len(allpages)} reseñas de juegos ({_n_steam} publicadas también en Steam), {len(oficiales)} de ellas jugadas en pareja con la reseña de Player 1 y Player 2. Cada juego tiene su página con la reseña completa, horas jugadas, veredicto (recomendado o no) y el video del canal cuando existe.
 - [Nosotros]({BASE}/nosotros.html): quiénes son Player 1 y Player 2.
 
 ## Blog
@@ -842,7 +869,7 @@ Juegos cooperativos para parejas, gaming en pareja, cómo iniciar a tu pareja en
 - Idioma: español (Latinoamérica)
 - País: México
 - {len(allpages)} juegos reseñados en total, {len(oficiales)} con reseña de ambos (Player 1 y Player 2).
-- Las reseñas provienen de perfiles reales de Steam y reflejan horas de juego verificables.
+- Las reseñas publicadas en Steam provienen de perfiles reales y reflejan horas de juego verificables; las demás se publican solo en este sitio.
 """
 (ROOT/'llms.txt').write_text(LLMS, encoding='utf-8')
 
