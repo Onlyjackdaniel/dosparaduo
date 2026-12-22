@@ -45,6 +45,9 @@ def slug(s):
 
 reviews = json.loads((ROOT/'reviews_jack_raw.json').read_text(encoding='utf-8'))
 idx = {norm(r['nombre']): r for r in reviews}
+# Reseñas de Jack que no están en Steam (biblioteca familiar): sin horas; si ya existe en Steam, manda esa
+for r in json.loads((ROOT/'reviews_jack_manual.json').read_text(encoding='utf-8')):
+    idx.setdefault(norm(r['nombre']), r)
 
 # ---- Ranking curado: (nombre, etiqueta "para qué pareja", blurb en voz del dúo) ----
 RANKING = [
@@ -70,6 +73,8 @@ RANKING = [
   "Remodelar una casa nunca había sido tan divertido ni tan estresante. Los niveles normales salen sin mucho reto, pero los de tiempo vuelven la tarde una carrera de órdenes y risas. Lo que más disfrutamos fue planear quién hace qué para sacar el mejor tiempo, y cada nivel cambia el escenario o las tareas. Le metimos 30 horas, y los DLC sí valen la pena."),
  ("Spiritfarer®: Edición Farewell", "El que se queda con ustedes",
   "Empieza como un juego de gestión: mejorar el barco, juntar recursos, explorar. Y termina hablándote de la vida, de la muerte y de quien juega a tu lado. Cada alma que suben al barco trae su historia, y despedirla pega más de lo que su arte tan amable deja ver. Jugado de a dos, cada despedida se platica. Van 44 horas, y cuesta saber cuándo parar."),
+ ("Castle Crashers®", "El de la nostalgia",
+  "No somos fans del beat 'em up y aun así nos gustó bastante. Es gracioso de principio a fin y la dificultad no frustra, así que es buen primer paso para entrarle al género. Lo jugábamos de adolescentes en la Xbox 360, y volver a él es regresar a esas risas."),
  ("Cuphead", "El de sufrir juntos",
   "Para parejas que ya pasaron las pruebas anteriores y quieren el modo difícil de la relación. Jefes brutales estilo caricatura de los años 30 donde morir es parte del ritmo. 43 horas en nuestro contador lo confirman: pocas cosas unen más que por fin tumbar juntos al jefe que los humilló veinte veces."),
 ]
@@ -91,6 +96,7 @@ for i, (nombre, tag, blurb) in enumerate(RANKING, 1):
     app = r['appid']
     s = slug(r['nombre'])
     horas = r['horas']
+    jugado = f'{horas} hrs jugadas en pareja' if horas else 'Jugado en la misma PC'
     video = f'''<a class="mini-btn vid" href="https://www.youtube.com/watch?v={VIDEO_MOVE_OR_DIE}" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#play"/></svg> Verlo en el canal</a>''' if norm(nombre)=='move or die' else ''
     items_html.append(f'''    <article class="rank-card reveal fx-spot" id="{s}">
       <div class="rank-num">{i:02d}</div>
@@ -100,7 +106,7 @@ for i, (nombre, tag, blurb) in enumerate(RANKING, 1):
       <div class="rank-body">
         <span class="rank-tag">{hm.escape(tag)}</span>
         <h3>{hm.escape(r['nombre'])}</h3>
-        <p class="rank-meta"><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#thumbs-up"/></svg> Recomendado · {horas} hrs jugadas en pareja</p>
+        <p class="rank-meta"><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#thumbs-up"/></svg> Recomendado · {jugado}</p>
         <p class="rank-blurb">{blurb}</p>
         <div class="rank-links">
           <a class="mini-btn fx-btn" href="../resenas/{s}.html">Leer la reseña completa ▸</a>
@@ -121,7 +127,7 @@ FAQ = [
  ("¿Cuál es el mejor juego cooperativo para parejas?",
   "It Takes Two. Está diseñado específicamente para dos jugadores, las mecánicas cambian en cada nivel y con el Friend's Pass solo se necesita una copia. Es nuestra recomendación número uno para cualquier pareja, jueguen o no videojuegos normalmente."),
  ("¿Y si mi pareja nunca ha jugado videojuegos?",
-  "Empiecen con Biped, Overcooked o It Takes Two: controles simples y la curva perfecta para alguien nuevo. En nuestro caso, Anahí (Player 2) empezó casi desde cero y hoy no le huye a ningún combate. La clave es elegir juegos donde cooperar importe más que el skill individual."),
+  "Empiecen con Biped, Overcooked o It Takes Two: controles simples y la curva perfecta para alguien nuevo. En nuestro caso, Anahí (Player 2) empezó casi desde cero y hoy no le huye a ningún combate. La clave es elegir juegos donde cooperar importe más que el skill individual. Portal 2 también sirve, con paciencia: fue el primer cooperativo que Anahí jugó con Jack. Split Fiction y Cuphead déjenlos para después; ella los disfrutó, pero no los recomienda como primer juego."),
  ("¿Cuáles son para reírse y cuáles para sufrir?",
   "Para reír: Biped, Move or Die, Pummel Party y Overcooked (al principio). Para sufrir bonito: Cuphead y los niveles finales de Overcooked. Para pensar juntos: Portal 2, We Were Here Too y Keep Talking and Nobody Explodes."),
  ("¿Necesitamos dos copias del juego?",
