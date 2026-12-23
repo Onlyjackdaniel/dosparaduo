@@ -47,6 +47,7 @@
   ]
 }
 </script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Dos para Duo","alternateName":["Dos para Dúo","DosparaDuo"],"url":"https://dosparaduo.com/","inLanguage":"es"}</script>
 <!-- AUTO:VIDEOSCHEMA --><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "VideoObject", "name": "Move or Die con mi pareja: ¿Quién gana cuando todo es azar?", "description": "Jugamos Move or Die en pareja: rondas de 20 segundos, caos total y la eterna pregunta de quién es el peor del equipo.", "thumbnailUrl": "https://i.ytimg.com/vi/Ra5H1bkkEj4/maxresdefault.jpg", "uploadDate": "2026-02-03T03:00:44-08:00", "embedUrl": "https://www.youtube-nocookie.com/embed/Ra5H1bkkEj4", "url": "https://www.youtube.com/watch?v=Ra5H1bkkEj4"}, {"@type": "VideoObject", "name": "¿Juego o película? God of War Ragnarok desde la perspectiva correcta", "description": "God of War Ragnarok visto desde dos perspectivas: el que juega y la que acompaña. ¿Jugarlo o verlo?", "thumbnailUrl": "https://i.ytimg.com/vi/PnrH_GSsT8k/maxresdefault.jpg", "uploadDate": "2026-01-18T13:07:00-08:00", "embedUrl": "https://www.youtube-nocookie.com/embed/PnrH_GSsT8k", "url": "https://www.youtube.com/watch?v=PnrH_GSsT8k"}, {"@type": "VideoObject", "name": "Mi pareja jugó Resident Evil 4 Remake sin experiencia: esto pasó", "description": "De no saber que existía Resident Evil a enfrentarse al RE4 Remake sin experiencia previa. Esto fue lo que pasó.", "thumbnailUrl": "https://i.ytimg.com/vi/EU0jZirCx6k/maxresdefault.jpg", "uploadDate": "2026-01-10T19:05:19-08:00", "embedUrl": "https://www.youtube-nocookie.com/embed/EU0jZirCx6k", "url": "https://www.youtube.com/watch?v=EU0jZirCx6k"}]}</script><!-- /AUTO:VIDEOSCHEMA -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,7 +111,7 @@
   .logo img{width:36px;height:36px;border-radius:50%;border:2px solid var(--p2);transition:transform .3s cubic-bezier(.2,.9,.3,1.4)}
   .logo:hover img{transform:rotate(-12deg) scale(1.08)}
   .logo span{font-family:var(--display);font-size:.95rem;color:var(--text);letter-spacing:.5px}
-  .logo b{color:var(--p1)}
+  .logo b{color:var(--p2)}
   .nav-links{display:flex;align-items:center;gap:26px}
   .nav-links a{
     color:var(--muted);text-decoration:none;font-family:var(--mono);
@@ -274,6 +275,12 @@
   .vinfo{padding:18px 20px 22px}
   .vinfo .vtag{font-family:var(--mono);font-size:.62rem;letter-spacing:2px;color:var(--p2);text-transform:uppercase}
   .vinfo h3{font-size:1.02rem;font-weight:600;margin-top:8px;line-height:1.4}
+
+  /* últimas reseñas */
+  .rv{display:block;text-decoration:none;color:inherit}
+  .rv img{width:100%;height:auto;aspect-ratio:460/215;object-fit:cover;display:block}
+  .rv p{color:var(--muted);font-weight:300;font-size:.92rem;margin-top:6px;line-height:1.45}
+  .rv-mas{text-align:center;margin-top:34px}
 
   /* shorts: carrusel horizontal con snap (drag en fx-index.js) */
   .shorts-head{margin-top:80px}
@@ -500,7 +507,7 @@
   </h1>
   <p class="tagline hi d4"><strong>Dos para Duo</strong> es un canal de gaming en español donde jugamos, sufrimos y nos reímos de a dos. Co-op, retos, reseñas y la eterna pregunta: <strong>¿quién es el peor del equipo?</strong></p>
   <div class="hero-cta hi d5">
-    <a class="btn-start fx-btn" href="#videos"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#play"/></svg> Press Start</a>
+    <a class="btn-start fx-btn" href="#ultimas"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#play"/></svg> Press Start</a>
     <a class="btn-ghost fx-btn" href="nosotros.html"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#users-three"/></svg> Conócenos</a>
   </div>
 
@@ -516,7 +523,7 @@
     </div>
   </div>
 
-  <a class="scroll-hint hi d6" href="#videos">
+  <a class="scroll-hint hi d6" href="#ultimas">
     <span>Presiona abajo para continuar</span>
     <span class="chev"></span>
   </a>
@@ -526,8 +533,30 @@
 
 
 
+<section id="ultimas">
+  <div class="sec-head reveal"><span class="num">[ 01 ]</span><h2 data-scramble>Últimas reseñas</h2></div>
+  <p class="sec-sub reveal">Lo que acabamos de jugar, contado sin filtro: si vale la pena y para quién.</p>
+  <div class="video-grid">
+<!-- AUTO:ULTIMAS:START -->
+    <a class="vcard rv reveal" href="resenas/plateup.html">
+      <img src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1599600/header.jpg" width="460" height="215" alt="Carátula de PlateUp!" loading="lazy" onerror="this.style.visibility='hidden'">
+      <div class="vinfo"><span class="vtag">22 dic 2026 · en pareja</span><h3>PlateUp!</h3><p>Un restaurante sencillo que se quema en cuanto te confías</p></div>
+    </a>
+    <a class="vcard rv reveal" href="resenas/assassin-s-creed-odyssey.html">
+      <img src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/812140/header.jpg" width="460" height="215" alt="Carátula de Assassin&#x27;s Creed® Odyssey" loading="lazy" onerror="this.style.visibility='hidden'">
+      <div class="vinfo"><span class="vtag">16 dic 2026</span><h3>Assassin&#x27;s Creed® Odyssey</h3><p>Una Grecia preciosa de ver y absurdamente vacía de jugar</p></div>
+    </a>
+    <a class="vcard rv reveal" href="resenas/the-legend-of-zelda-ocarina-of-time.html">
+      <img src="https://dosparaduo.com/assets/portadas/the-legend-of-zelda-ocarina-of-time.jpg" width="460" height="215" alt="Carátula de The Legend of Zelda: Ocarina of Time" loading="lazy" onerror="this.style.visibility='hidden'">
+      <div class="vinfo"><span class="vtag">8 dic 2026</span><h3>The Legend of Zelda: Ocarina of Time</h3><p>Hoy entiendo por qué es uno de los más grandes de la historia</p></div>
+    </a>
+<!-- AUTO:ULTIMAS:END -->
+  </div>
+  <p class="rv-mas"><a class="btn-ghost fx-btn" href="resenas/">Ver todas las reseñas</a></p>
+</section>
+
 <section id="videos">
-  <div class="sec-head reveal"><span class="num">[ 01 ]</span><h2 data-scramble>Últimos videos</h2></div>
+  <div class="sec-head reveal"><span class="num">[ 02 ]</span><h2 data-scramble>Últimos videos</h2></div>
   <p class="sec-sub reveal">Lo más reciente del canal. Dale play aquí mismo o míralo en YouTube.</p>
 
   <div class="video-grid">
@@ -565,7 +594,7 @@
 <!-- AUTO:LARGOS:END -->
   </div>
 
-  <div class="sec-head shorts-head reveal"><span class="num">[ 01.5 ]</span><h2 data-scramble>Shorts</h2></div>
+  <div class="sec-head shorts-head reveal"><span class="num">[ 02.5 ]</span><h2 data-scramble>Shorts</h2></div>
   <p class="sec-sub reveal">Dosis rápidas de caos cooperativo.</p>
 
   <div class="shorts-row">
@@ -605,7 +634,7 @@
 </section>
 
 <section id="nosotros">
-  <div class="sec-head reveal"><span class="num">[ 02 ]</span><h2 data-scramble>Nosotros</h2></div>
+  <div class="sec-head reveal"><span class="num">[ 03 ]</span><h2 data-scramble>Nosotros</h2></div>
   <p class="sec-sub reveal">Dos personas, un sillón, demasiadas muertes evitables.</p>
 
   <div class="about-grid">
@@ -673,7 +702,7 @@
 </section>
 
 <section id="explora">
-  <div class="sec-head reveal"><span class="num">[ 03 ]</span><h2 data-scramble>Selecciona tu nivel</h2></div>
+  <div class="sec-head reveal"><span class="num">[ 04 ]</span><h2 data-scramble>Selecciona tu nivel</h2></div>
   <p class="sec-sub reveal">Todo el mundo de Dos para Duo, a un clic. Elige pantalla y sigue jugando.</p>
 
   <div class="lvl-grid">
@@ -681,7 +710,7 @@
       <span class="world">MUNDO 1-1</span>
       <span class="lvl-ico"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#sword"/></svg></span>
       <h3>Reseñas co-op</h3>
-      <p>Los <span class="cnt"><!-- AUTO:NJUNTOS -->32<!-- /AUTO:NJUNTOS --></span> juegos que hemos jugado juntos, reseñados de verdad en Steam.</p>
+      <p>Los <span class="cnt"><!-- AUTO:NJUNTOS -->32<!-- /AUTO:NJUNTOS --></span> juegos que reseñamos los dos, cada quien con su versión.</p>
       <span class="go">Entrar <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></span>
     </a>
     <a class="lvl-card reveal fx-spot fx-tilt" href="listas/mejores-juegos-cooperativos-para-parejas.html" style="--i-rgb:255,209,102;--spot-rgb:255,209,102">
@@ -759,7 +788,7 @@
 </style>
 
 <section id="contacto">
-  <div class="sec-head reveal"><span class="num">[ 04 ]</span><h2 data-scramble>Manda señal</h2></div>
+  <div class="sec-head reveal"><span class="num">[ 05 ]</span><h2 data-scramble>Manda señal</h2></div>
   <p class="sec-sub reveal">¿Colaboración, propuesta, duda o solo saludar? Leemos todo y contestamos en cuanto soltamos el control.</p>
 
   <div class="c-exito" id="contacto-exito">✔ <b>¡Mensaje recibido!</b> Gracias por escribirnos, te contestamos pronto.</div>

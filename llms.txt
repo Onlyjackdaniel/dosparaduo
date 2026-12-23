@@ -8,7 +8,7 @@ Sitio web: https://dosparaduo.com/
 ## Contenido principal
 
 - [Inicio](https://dosparaduo.com/): presentación del canal, últimos videos y quiénes somos.
-- [Reseñas de videojuegos](https://dosparaduo.com/resenas/): 163 reseñas de juegos (161 publicadas también en Steam), 32 de ellas jugadas en pareja con la reseña de Player 1 y Player 2. Cada juego tiene su página con la reseña completa, horas jugadas, veredicto (recomendado o no) y el video del canal cuando existe.
+- [Reseñas de videojuegos](https://dosparaduo.com/resenas/): 163 reseñas de juegos (161 publicadas también en Steam), 32 de ellas con la reseña de los dos (Player 1 y Player 2). Cada juego tiene su página con la reseña completa, horas jugadas, veredicto (recomendado o no) y el video del canal cuando existe.
 - [Nosotros](https://dosparaduo.com/nosotros.html): quiénes son Player 1 y Player 2.
 
 ## Blog

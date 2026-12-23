@@ -56,7 +56,7 @@ RANKING = [
  ("Split Fiction", "El sucesor",
   "Del mismo estudio que It Takes Two, y se nota. Dos escritoras atrapadas entre mundos de fantasía y ciencia ficción: cada capítulo es una idea nueva. Le metimos casi 24 horas y el final nos dejó hablando del juego varios días. Si It Takes Two les gustó, este es el siguiente paso obligado."),
  ("Overcooked! All You Can Eat", "La prueba de fuego",
-  "Hay parejas que sobreviven Overcooked y parejas que descubren cosas de sí mismas. Cocinar contra el reloj mientras la cocina se incendia, se mueve o se parte en dos es la prueba de comunicación definitiva. Llevamos casi 60 horas y seguimos gritando '¡PLATOS!'. Con una copia juegan los dos en el sillón."),
+  "Hay parejas que sobreviven Overcooked y parejas que descubren cosas de sí mismas. Cocinar contra el reloj mientras la cocina se incendia, se mueve o se parte en dos es la prueba de comunicación definitiva. Llevamos más de 60 horas y seguimos gritando '¡PLATOS!'. Con una copia juegan los dos en el sillón."),
  ("Portal 2", "El de los puzzles",
   "El modo cooperativo de Portal 2 es una clase magistral: puzzles diseñados para que NINGUNO pueda resolverlos solo. Aquí no hay caos ni prisa: hay pensar juntos, señalar paredes y ese momento glorioso de '¡AHHH, YA ENTENDÍ!' al mismo tiempo. Más de 20 horas de pura química mental."),
  ("We Were Here Too", "El de comunicar o morir",
@@ -83,6 +83,10 @@ MENCIONES = ["SUPER CRAZY RHYTHM CASTLE","Exploding Kittens 2","Stumble Guys","S
 
 VIDEO_MOVE_OR_DIE = "Ra5H1bkkEj4"
 
+def portada(r):
+    """Carátula de Steam: la dirección clásica o, si el juego ya no la tiene, la que trae la fuente."""
+    return r.get('portada_steam') or f"https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{r['appid']}/header.jpg"
+
 def datos(nombre):
     r = idx.get(norm(nombre))
     if not r:
@@ -101,7 +105,7 @@ for i, (nombre, tag, blurb) in enumerate(RANKING, 1):
     items_html.append(f'''    <article class="rank-card reveal fx-spot" id="{s}">
       <div class="rank-num">{i:02d}</div>
       <div class="rank-img">
-        <img src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{app}/header.jpg" width="460" height="215" alt="Carátula de {hm.escape(r['nombre'])}" loading="lazy" onerror="this.style.display='none'">
+        <img src="{portada(r)}" width="460" height="215" alt="Carátula de {hm.escape(r['nombre'])}" loading="lazy" onerror="this.style.display='none'">
       </div>
       <div class="rank-body">
         <span class="rank-tag">{hm.escape(tag)}</span>
@@ -131,7 +135,7 @@ FAQ = [
  ("¿Cuáles son para reírse y cuáles para sufrir?",
   "Para reír: Biped, Move or Die, Pummel Party y Overcooked (al principio). Para sufrir bonito: Cuphead y los niveles finales de Overcooked. Para pensar juntos: Portal 2, We Were Here Too y Keep Talking and Nobody Explodes."),
  ("¿Necesitamos dos copias del juego?",
-  "No siempre. It Takes Two y Split Fiction incluyen Friend's Pass (una copia basta para jugar en línea). Overcooked, Move or Die, Pummel Party, Biped, Tools Up!, Spiritfarer y Cuphead se juegan en el mismo sillón con una sola copia. We Were Here Too y Keep Talking sí piden configuración aparte."),
+  "No siempre. It Takes Two y Split Fiction incluyen Friend's Pass (una copia basta para jugar en línea). Overcooked, Move or Die, Pummel Party, Biped, Tools Up!, Spiritfarer, Castle Crashers, Portal 2 y Cuphead se juegan en el mismo sillón con una sola copia. Keep Talking también: uno ve la bomba y el otro lee el manual en el celular. La excepción es We Were Here Too, que es solo en línea: una copia, una PC y un micrófono por persona."),
 ]
 faq_html = '\n'.join(f'''    <details class="faq reveal"><summary>{hm.escape(q)}</summary><p>{hm.escape(a)}</p></details>''' for q,a in FAQ)
 faq_schema = {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -312,6 +316,36 @@ cards = '\n'.join(f'''    <article class="rank-card reveal fx-spot">
         <div class="rank-links"><a class="mini-btn fx-btn" href="{f}">Ver la lista ▸</a></div>
       </div>
     </article>''' for i, (f, t, d, app) in enumerate(LISTAS_INDICE, 1))
+# ---- "Juegos para dos" (22 dic 2026): Google ya enseñaba /listas/ para "juegos para dos" y "juegos para 2",
+# pero la página estaba casi vacía. Se arma sola con los juegos que jugaron juntos (resenas/juntos.json) y con
+# cómo se juega cada uno según Steam ("modos" en la fuente). Nada se redacta a mano por juego.
+JUNTOS = {norm(n) for n in json.loads((ROOT/'resenas'/'juntos.json').read_text(encoding='utf-8'))}
+ANAHI = {norm(a['nombre']) for a in json.loads((ROOT/'reviews_anahi.json').read_text(encoding='utf-8'))}
+# Steam los marca como multijugador, pero en pareja se juegan de a uno
+DE_A_UNO = {norm(n) for n in ("Resident Evil 3", "Ghost of Tsushima DIRECTOR'S CUT", "The Typing of The Dead: Overkill")}
+def modo(r):
+    m = r.get('modos') or {}
+    return 2 if norm(r['nombre']) in DE_A_UNO else 0 if 'local' in m else 1 if 'linea' in m else 2
+def gancho(r):
+    m = re.search(r'<div class="bb_h2">(.*?)</div>', r['html'], re.S)
+    return re.sub(r'\s*[—–]\s*', ', ', hm.unescape(re.sub(r'<[^>]+>', '', m.group(1))).strip()) if m else ''
+def tarjeta(r):
+    n = hm.escape(r['nombre']); h = f"{r['horas']} hrs" if r.get('horas') else 'sin contador'
+    return (f'<a class="jd" href="../resenas/{slug(r["nombre"])}.html"><img src="{portada(r)}" width="460" height="215" alt="Carátula de {n}" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+            f'<span class="jd-t">{n}</span><span class="jd-g">{hm.escape(gancho(r))}</span><span class="jd-m">{h}{" · reseña de los dos" if norm(r["nombre"]) in ANAHI else ""}</span></a>')
+SECCIONES = [
+ ("En la misma PC", "Los dos en el mismo sillón, con una sola copia. Hay para hacer equipo y para pelearse un rato."),
+ ("Cada quien en su PC", "Para jugar en línea, cada uno en su pantalla. Lo normal es que pidan una copia por persona."),
+ ("Uno juega y el otro ayuda", "Son de un jugador, pero los vivimos entre dos: uno lleva el control y el otro encuentra pistas, puertas y sustos. Así empezó Anahí con Resident Evil."),
+]
+_para2 = [r for r in idx.values() if norm(r['nombre']) in JUNTOS and r['voto'] == 'up' and r.get('appid')]
+_grupos = [sorted((r for r in _para2 if modo(r) == i), key=lambda r: (norm(r['nombre']) not in ANAHI, -float(r.get('horas') or 0))) for i in range(3)]
+para_dos = ''.join(f'\n  <h2 class="jd-h">{t} <span>{len(g)}</span></h2>\n  <p class="jd-p">{d}</p>\n  <div class="jd-grid">' + '\n'.join(map(tarjeta, g)) + '</div>' for (t, d), g in zip(SECCIONES, _grupos) if g)
+CSS_DOS = '''.jd-h{font-family:var(--display);font-size:clamp(1.2rem,3.4vw,1.9rem);text-transform:uppercase;margin:56px 0 8px}.jd-h span{color:var(--p2)}.jd-p{color:var(--muted);font-weight:300;max-width:640px;margin-bottom:22px}
+.jd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}.jd{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;padding-bottom:14px;transition:border-color .2s}.jd:hover{border-color:var(--p2)}
+.jd img{width:100%;height:auto;aspect-ratio:460/215;object-fit:cover;display:block}.jd span{padding:0 14px}.jd-t{color:var(--text);font-weight:600;margin-top:12px;line-height:1.3}.jd-g{color:var(--muted);font-size:.88rem;font-weight:300;line-height:1.4;margin-top:4px;flex:1}.jd-m{font-family:var(--mono);font-size:.68rem;color:var(--p1);margin-top:10px}</style>'''
+idx_items = {"@context":"https://schema.org","@type":"ItemList","name":"Juegos para dos en PC, probados en pareja","numberOfItems":len(_para2),
+  "itemListElement":[{"@type":"ListItem","position":i,"name":r['nombre'],"url":f"{BASE}/resenas/{slug(r['nombre'])}.html"} for i, r in enumerate((r for g in _grupos for r in g), 1)]}
 idx_schema = {"@context":"https://schema.org","@type":"CollectionPage","name":"Listas de Dos para Duo",
   "url":f"{BASE}/listas/","hasPart":[{"@type":"Article","name":t,"url":f"{BASE}/listas/{f}"} for f,t,_,_ in LISTAS_INDICE]}
 idx_crumb = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
@@ -319,21 +353,24 @@ idx_crumb = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListE
   {"@type":"ListItem","position":2,"name":"Listas"}]}
 head, rest = PAGE.split('<link rel="canonical"', 1)
 rest = rest.split('<link rel="preconnect"', 1)[1]
-head = re.sub(r'<title>.*?</title>', '<title>Listas de juegos para jugar en pareja | Dos para Duo</title>', head)
-head = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Listas de juegos para jugar en pareja, probados por una pareja real: cooperativos de PC y más, con horas jugadas reales.">', head)
-head = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="Listas de juegos para jugar en pareja">', head)
-head = re.sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="Tops de juegos probados en pareja por Jack y Anahí.">', head)
+head = re.sub(r'<title>.*?</title>', f'<title>Juegos para dos en PC: {len(_para2)} que jugamos en pareja | Dos para Duo</title>', head)
+head = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="¿Qué jugar hoy con tu pareja? {len(_para2)} juegos para dos que ya probamos: en la misma PC, en línea o pasándose el control. Con nuestras horas y la reseña de cada uno.">', head)
+head = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="Juegos para dos en PC, probados en pareja">', head)
+head = re.sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="En la misma PC, en línea o pasándose el control: lo que Jack y Anahí ya jugaron juntos.">', head)
 head = re.sub(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{BASE}/listas/">', head)
 INDEX = (head + f'<link rel="canonical" href="{BASE}/listas/">\n'
   f'<script type="application/ld+json">{json.dumps(idx_schema, ensure_ascii=False)}</script>\n'
   f'<script type="application/ld+json">{json.dumps(idx_crumb, ensure_ascii=False)}</script>\n'
+  f'<script type="application/ld+json">{json.dumps(idx_items, ensure_ascii=False)}</script>\n'
   '<link rel="preconnect"' + rest)
 INDEX = re.sub(r'<main>.*?</main>', lambda m: f'''<main>
   <p class="crumb"><a href="/">← Inicio</a> / Listas</p>
-  <h1>Listas para jugar <span>en pareja</span></h1>
-  <p class="intro">Tops que armamos <b>después de jugarlos juntos</b>, no de leer notas de prensa. Cada uno trae las horas reales y para qué tipo de pareja funciona.</p>
+  <h1>Juegos para dos, <span>probados en pareja</span></h1>
+  <p class="intro">Somos Jack y Anahí, y estos son los <b>{len(_para2)} juegos que hemos jugado juntos y sí recomendamos</b>, separados por cómo se juegan. Cada uno trae nuestras horas y su reseña. ¿Es su primera vez jugando juntos? Empiecen por el top {len(RANKING)}.</p>
 
 {cards}
+{para_dos}
 </main>''', INDEX, flags=re.S)
+INDEX = INDEX.replace('</style>', CSS_DOS, 1)
 (OUT/'index.html').write_text(INDEX, encoding='utf-8')
-print('OK: listas/index.html generado con', len(LISTAS_INDICE), 'lista(s)')
+print('OK: listas/index.html generado con', len(LISTAS_INDICE), 'lista(s) y', len(_para2), 'juegos para dos', [len(g) for g in _grupos])

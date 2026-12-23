@@ -18,7 +18,9 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 # la consola de Windows es cp1252 y truena con los nombres de juego con acentos
@@ -103,6 +105,80 @@ def nombre_desde_api(appid):
     return None
 
 
+def portada_clasica(appid):
+    return f"https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{appid}/header.jpg"
+
+
+def da_404(url):
+    """True solo si el servidor contesta 404. Un fallo de red no cuenta como portada rota."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA}, method="HEAD")
+        with urllib.request.urlopen(req, timeout=15):
+            return False
+    except urllib.error.HTTPError as e:
+        return e.code == 404
+    except Exception:
+        return False
+
+
+def portada_desde_api(appid):
+    """Los juegos nuevos ya no tienen la direccion clasica: la buena la da la tienda."""
+    url = f"https://store.steampowered.com/api/appdetails?appids={appid}&filters=basic"
+    try:
+        d = json.loads(bajar(url)).get(str(appid), {})
+        return d["data"]["header_image"].split("?")[0] if d.get("success") else None
+    except Exception as e:
+        print(f"  sin portada para {appid}: {e}")
+        return None
+
+
+def revisar_portadas(resenas, previas):
+    """Pone "portada_steam" solo a los juegos cuya portada clasica da 404 (build_resenas.py la usa)."""
+    guardadas = {r["appid"]: r["portada_steam"] for r in previas if r.get("portada_steam")}
+    with ThreadPoolExecutor(8) as ex:
+        rotas = [r for r, mala in zip(resenas, ex.map(lambda r: da_404(portada_clasica(r["appid"])), resenas)) if mala]
+    for r in rotas:
+        g = guardadas.get(r["appid"])
+        r["portada_steam"] = g if g and not da_404(g) else (portada_desde_api(r["appid"]) or g)
+        if not r["portada_steam"]:
+            del r["portada_steam"]
+    print(f"Portadas con direccion propia: {len(rotas)}")
+
+
+def modos_de(d):
+    """Resume la ficha de la tienda. Solo guarda lo que Steam afirma: lo que falta no es un "no"."""
+    cats = [c["description"].replace("\xa0", " ").lower() for c in d.get("categories") or []]
+    todo = " | ".join(cats)
+    m = {}
+    if "pantalla" in todo: m["local"] = 1
+    if "en línea" in todo or ("multijugador" in cats and "local" not in m): m["linea"] = 1   # con pantalla compartida, "Multijugador" a secas no prueba que haya en línea
+    if "cooperativo" in todo or "coop." in todo: m["coop"] = 1
+    if "cooperativo en línea" in todo or "coop. a pantalla" in todo: m["coopx"] = 1   # lo dice con todas sus letras
+    if "remote play together" in todo: m["rpt"] = 1
+    if "total con mando" in todo: m["mando"] = "total"
+    elif "parcial con mando" in todo: m["mando"] = "parcial"
+    es = re.findall(r"Español[^,<]*(<strong>[*]</strong>)?", d.get("supported_languages") or "")
+    if es: m["es"] = "voz" if any(es) else "texto"
+    if any(g.get("description") == "Utilidades" for g in d.get("genres") or []): m["app"] = 1
+    return m
+
+
+def revisar_modos(resenas, previas):
+    """Guarda en "modos" cómo se juega cada juego según la tienda (misma pantalla, en línea, mando, español).
+    Solo pregunta por los juegos que no lo traen; si la tienda no contesta, se intenta en la siguiente corrida."""
+    guardados = {r["appid"]: r["modos"] for r in previas if "modos" in r}
+    for r in resenas:
+        if r["appid"] in guardados:
+            r["modos"] = guardados[r["appid"]]
+            continue
+        try:
+            r["modos"] = modos_de(json.loads(bajar(f"https://store.steampowered.com/api/appdetails?appids={r['appid']}&l=spanish"))[r["appid"]]["data"])
+            print(f"  modos de {r['nombre']}: {r['modos']}")
+        except Exception as e:
+            print(f"  sin modos para {r['appid']}: {type(e).__name__}")
+        time.sleep(1.0)
+
+
 def main():
     resenas = []
     vistos = set()
@@ -155,6 +231,9 @@ def main():
     if sin_nombre:
         print(f"AVISO: {len(sin_nombre)} resenas sin nombre, se descartan: {sin_nombre}")
         resenas = [r for r in resenas if r.get("nombre")]
+
+    revisar_portadas(resenas, previas)
+    revisar_modos(resenas, previas)
 
     if previas and len(resenas) < len(previas):
         print(f"AVISO: se leyeron {len(resenas)} resenas y ya habia {len(previas)}. "

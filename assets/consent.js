@@ -4,7 +4,7 @@
 // mostramos el banner y actualizamos el consentimiento según lo que elija.
 (function () {
   var KEY = 'dpd_consent';            // 'granted' | 'denied'
-  var PRIVACY = '/dosparaduo/privacidad.html'; // en dominio propio sería '/privacidad.html'
+  var PRIVACY = '/privacidad.html';
 
   function gt() { window.dataLayer = window.dataLayer || []; return window.gtag || function () { window.dataLayer.push(arguments); }; }
 
