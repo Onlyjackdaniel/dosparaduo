@@ -138,3 +138,13 @@ a,button,summary,[data-video]{cursor:pointer}
   .sala-bar span{transition:none}
   .dpd-coin{transition:opacity .2s}
 }
+
+/* ── legibilidad (22 dic 2026) ──
+   Blanco sobre naranja daba contraste 2.6 y el mínimo es 4.5. Va aquí, con más peso que el estilo de cada página. */
+html body .btn-yt,html body .btn-big,html body .cta .btn,html body .btn-party{color:var(--p2-ink,#2a1606) !important}
+@media(max-width:760px){
+  html body :is(.ginfo p,.rank-meta,.mini-btn,.meta-row,.steam-link,.vtag,.jd-m,.azg small,.crumb,.rank-tag,.ptag,.chip-game,.fbtn,.btn-yt,.lbl,.lbl span,.lbl b,.go,.tag,.meta span,.meta-post span,.quien,th,td,.inv-label,.c-badge,.scard p,.cred,.cred b,.cta p,form label){font-size:.8rem !important}
+  html body :is(.item p,.c-sbtn,.s-ico,.vbadge){font-size:.72rem !important}
+  html body :is(.ginfo p,.rank-meta,.mini-btn,.meta-row,.steam-link,.vtag,.crumb,.rank-tag,.ptag,.chip-game,.fbtn,.lbl,.go,.tag,.meta span,.meta-post span,.quien,.inv-label,.item p,.c-sbtn,.cred){letter-spacing:.5px}
+  html body .cta a{display:inline-block}   /* un botón en dos renglones no se parte */
+}

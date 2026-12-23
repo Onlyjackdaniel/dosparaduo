@@ -178,7 +178,7 @@ PAGE = f'''<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@300;400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/tokens.css">
 <link rel="stylesheet" href="../assets/menu.css?v=5">
-<link rel="stylesheet" href="../assets/fx.css?v=7">
+<link rel="stylesheet" href="../assets/fx.css?v=8">
 <script src="../assets/menu.js?v=5" defer></script>
 <script src="../assets/fx.js?v=7" defer data-fx-base="../"></script>
 <style>
@@ -281,8 +281,8 @@ footer a{{color:var(--p1);text-decoration:none}}
 {faq_html}
 
   <div class="outro reveal">
-    <h2>¿Quieren vernos sufrir en vivo?</h2>
-    <p>Jugamos estos (y los que vienen) en el canal, con la reacción real de quién grita primero.</p>
+    <h2>¿Quieren vernos jugar?</h2>
+    <p>En el canal está Move or Die, el número 7 de esta lista, con la reacción real de quién grita primero.</p>
     <a class="btn-yt fx-btn" href="https://www.youtube.com/channel/UCgb9fFANiLW5zgiPVXBRBdw?sub_confirmation=1" target="_blank" rel="noopener" style="text-decoration:none"><svg class="ico" aria-hidden="true"><use href="../assets/icons.svg#youtube-logo"/></svg> Súmate al party</a>
   </div>
 </main>

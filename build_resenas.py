@@ -420,7 +420,7 @@ __VIDEOSCHEMA__
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@300;400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/tokens.css">
 <link rel="stylesheet" href="../assets/menu.css?v=5">
-<link rel="stylesheet" href="../assets/fx.css?v=7">
+<link rel="stylesheet" href="../assets/fx.css?v=8">
 <script src="../assets/menu.js?v=5" defer></script>
 <script src="../assets/fx.js?v=7" defer data-fx-base="../"></script>
 <script src="../assets/ascii-title.js?v=1" defer></script>
@@ -747,7 +747,7 @@ INDEX = """<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@300;400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/tokens.css">
 <link rel="stylesheet" href="../assets/menu.css?v=5">
-<link rel="stylesheet" href="../assets/fx.css?v=7">
+<link rel="stylesheet" href="../assets/fx.css?v=8">
 <script src="../assets/menu.js?v=5" defer></script>
 <script src="../assets/fx.js?v=7" defer data-fx-base="../"></script>
 <script src="../assets/ascii-title.js?v=1" defer></script>
@@ -813,8 +813,8 @@ __NAV__
     <button class="fbtn" data-f="video" type="button">▶ Con video</button>
   </div>
   <div class="wave-list" id="wave-list" aria-live="polite"></div>
-  <h2 class="gsub">Recién <span>salidas</span></h2>
-  <div class="ggrid">
+  <h2 class="gsub gx-mas">Recién <span>salidas</span></h2>
+  <div class="ggrid gx-mas">
 __ULTIMAS__
   </div>
   <h2 class="gsub">Las que reseñamos <span>los dos</span></h2>
@@ -822,13 +822,13 @@ __ULTIMAS__
 __CARDS__
   </div>
   <p class="empty" id="empty">▮ NADA POR AQUÍ. PRUEBA OTRA BÚSQUEDA ▮</p>
-  <h2 class="gsub">Todas, de la <span>A a la Z</span></h2>
-  <div class="az">
+  <h2 class="gsub gx-mas">Todas, de la <span>A a la Z</span></h2>
+  <div class="az gx-mas">
 __AZ__
   </div>
-  <h2 class="extras-head">Cosas que <span>también</span> reseñamos</h2>
-  <p class="extras-sub">Porque también le escribimos reseñas a un plátano, a la mayonesa y al programa con el que grabamos. Sin filtro.</p>
-  <div class="ggrid minis">
+  <h2 class="extras-head gx-mas">Cosas que <span>también</span> reseñamos</h2>
+  <p class="extras-sub gx-mas">Porque también le escribimos reseñas a un plátano, a la mayonesa y al programa con el que grabamos. Sin filtro.</p>
+  <div class="ggrid minis gx-mas">
 __EXTRAS__
   </div>
 </main>
@@ -847,6 +847,8 @@ function aplicar(conFlip){
     const okF=filtro==='todos'||c.dataset.video==='1';
     c.style.display=(okT&&okF)?'':'none';if(okT&&okF)vis++;
   });
+  /* al buscar o filtrar solo queda lo que se pidió */
+  document.querySelectorAll('.gx-mas').forEach(e=>e.style.display=(t||filtro!=='todos')?'none':'');
   document.getElementById('empty').style.display=(vis||t)?'none':'block';
   if(conFlip&&!RM_G) cards.forEach(c=>{
     if(c.style.display==='none') return;
@@ -880,7 +882,7 @@ function waveList(){
         const rot=ix>-1?n.slice(0,ix)+'<b>'+n.slice(ix,ix+txt.length)+'</b>'+n.slice(ix+txt.length):n;
         return `<a href="${g.s}.html" style="--wd:${i*70}ms;--wx:${i%2?'40px':'-40px'}">▸ ${rot}<small>${g.v?'EN EL CANAL':(g.p||'STEAM')}</small></a>`;
       }).join('')
-    : '<span class="nada">▮ SIN RESULTADOS EN ESTA MAQUINA ▮</span>';
+    : '<span class="nada">▮ SIN RESULTADOS EN ESTA MÁQUINA ▮</span>';
   wl.classList.remove('on');void wl.offsetWidth;wl.classList.add('on');
 }
 document.querySelectorAll('.fbtn').forEach(b=>b.onclick=()=>{
@@ -888,25 +890,34 @@ document.querySelectorAll('.fbtn').forEach(b=>b.onclick=()=>{
   b.classList.add('on');filtro=b.dataset.f;aplicar(true);
 });
 
+/* al volver con "atrás" el navegador devuelve la página tal como se quedó, con el velo y las copias
+   encima: se quitan (22 dic 2026) */
+addEventListener('pageshow',e=>{
+  if(!e.persisted) return;
+  document.querySelectorAll('.gx-salto').forEach(x=>x.remove());
+  delete document.body.dataset.saliendo;
+});
+
 /* apertura con saltos repetidos (Animmaster Grid/5): la caratula brinca
    en pasos hacia el centro y entra a la resena */
 if(!RM_G) document.querySelectorAll('.gcard').forEach(card=>{
   card.addEventListener('click',ev=>{
     const img=card.querySelector('.gimg img');
+    if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.button) return;   /* pestaña nueva: sin salto */
     if(!img||!img.currentSrc||document.body.dataset.saliendo) return;
     ev.preventDefault();
     document.body.dataset.saliendo='1';
     const r=img.getBoundingClientRect();
     const fw=Math.min(520,innerWidth*.82), fh=fw*(215/460);
     const fin={left:innerWidth/2-fw/2, top:innerHeight/2-fh/2, width:fw, height:fh};
-    const velo=document.createElement('div');
+    const velo=document.createElement('div');velo.className='gx-salto';
     velo.style.cssText='position:fixed;inset:0;background:rgba(10,17,31,0);transition:background .5s ease;z-index:180;pointer-events:none';
     document.body.appendChild(velo);
     requestAnimationFrame(()=>{velo.style.background='rgba(10,17,31,.78)'});
     const HOPS=6;
     for(let i=0;i<HOPS;i++){
       const f=i/(HOPS-1);
-      const cl=document.createElement('div');
+      const cl=document.createElement('div');cl.className='gx-salto';
       const L=r.left+(fin.left-r.left)*f, T=r.top+(fin.top-r.top)*f;
       const W=r.width+(fin.width-r.width)*f, H=r.height+(fin.height-r.height)*f;
       cl.style.cssText=`position:fixed;left:${L}px;top:${T}px;width:${W}px;height:${H}px;background:url('${img.currentSrc}') center/cover;border-radius:10px;z-index:181;opacity:0;box-shadow:0 18px 50px rgba(0,0,0,.5)`;
