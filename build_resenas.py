@@ -3,6 +3,7 @@
 Lee reviews_jack_raw.json (extraído de Steam) y escribe resenas/*.html, sitemap.xml.
 Re-ejecutable: cuando existan reseñas de Anahí se agregan al JSON y se regenera todo."""
 import json, re, unicodedata, html as htmlmod
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent   # raíz del repo; portable (PC de Jack y CI de GitHub)
@@ -91,21 +92,35 @@ def slug(s):
     s = unicodedata.normalize('NFKD', s).encode('ascii','ignore').decode().lower()
     return re.sub(r'-+','-', re.sub(r'[^a-z0-9]+','-', s)).strip('-')
 
+def fecha_partes(f):
+    # Steam da la fecha con el día primero ("22 December, 2025") o con el mes primero
+    # ("December 22, 2025."), según desde dónde se lea (GitHub Actions recibe la segunda).
+    # Solo cuenta la fecha de publicación: "Last edited ..." se ignora.
+    m = re.match(r'(\d{1,2})\s+([A-Za-z]+)(?:,\s*(\d{4}))?', f or '')
+    if m: d, mes, a = m.groups()
+    else:
+        m = re.match(r'([A-Za-z]+)\s+(\d{1,2})(?:,\s*(\d{4}))?', f or '')
+        if not m: return None
+        mes, d, a = m.groups()
+    return (int(d), mes, a) if mes in MESES else None
+
 def fecha_es(f):
-    if not f: return ''
-    m = re.match(r'(\d+)\s+(\w+)(?:,\s*(\d{4}))?', f)
-    if not m: return f
-    return f"{m.group(1)} {MESES.get(m.group(2), m.group(2))} {m.group(3) or '2026'}"
+    p = fecha_partes(f)
+    if not p: return f or ''
+    d, mes, a = p
+    if not a:
+        # Steam omite el año solo en los últimos meses: es la fecha más reciente que no
+        # quede en el futuro (con un día de margen por zona horaria).
+        tope = date.today() + timedelta(days=1)
+        a = tope.year if (int(MES_NUM[mes]), d) <= (tope.month, tope.day) else tope.year - 1
+    return f"{d} {MESES[mes]} {a}"
 
 def fecha_iso(f):
-    # ISO 8601 para datePublished. Si la reseña de Steam no trae año (reseña de este
-    # año), se OMITE en vez de inventar el año.
-    if not f: return ''
-    m = re.match(r'(\d+)\s+(\w+),\s*(\d{4})', f)
-    if not m: return ''
-    mm = MES_NUM.get(m.group(2))
-    if not mm: return ''
-    return f"{m.group(3)}-{mm}-{int(m.group(1)):02d}"
+    # ISO 8601 para datePublished. Si la reseña de Steam no trae año, se OMITE en vez
+    # de inventarlo.
+    p = fecha_partes(f)
+    if not p or not p[2]: return ''
+    return f"{p[2]}-{MES_NUM[p[1]]}-{p[0]:02d}"
 
 def excerpt(h, n=155):
     t = re.sub(r'<[^>]+>',' ', h)
