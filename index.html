@@ -210,11 +210,6 @@
   }
   .player.p1 .frame{border-color:rgba(var(--p1-rgb),.5);color:rgba(var(--p1-rgb),.55)}
   .player.p2 .frame{border-color:rgba(var(--p2-rgb),.5);color:rgba(var(--p2-rgb),.55)}
-  .player .frame::after{
-    content:"PRÓXIMAMENTE";
-    position:absolute;bottom:10px;
-    font-family:var(--mono);font-size:.55rem;letter-spacing:2px;color:var(--muted);
-  }
   .player .badge{
     position:absolute;top:-12px;left:50%;transform:translateX(-50%);
     font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:1.5px;
@@ -489,6 +484,7 @@
     <a href="#inicio">Inicio</a>
     <a href="#videos">Videos</a>
     <a href="resenas/">Reseñas</a>
+    <a href="listas/">Juegos para dos</a>
     <a href="blog/">Blog</a>
     <a href="merch.html">Merch</a>
     <a href="apoyo.html">Apóyanos</a>
@@ -514,12 +510,12 @@
   <div class="players hi d6">
     <div class="player p1">
       <span class="badge">PLAYER 1</span>
-      <div class="frame fx-tilt">?</div>
+      <div class="frame fx-tilt"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#game-controller"/></svg></div>
     </div>
     <div class="vs">VS</div>
     <div class="player p2">
       <span class="badge">PLAYER 2</span>
-      <div class="frame fx-tilt">?</div>
+      <div class="frame fx-tilt"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#heart"/></svg></div>
     </div>
   </div>
 
@@ -673,7 +669,7 @@
         <div class="bar"><div class="fill" data-w="36%"></div></div>
       </div>
       <div class="stat-bar">
-        <div class="lbl"><span>Tiempo de juego</span><span>EN CONTEO…</span></div>
+        <div class="lbl"><span>Tiempo de juego</span><span style="text-align:right">3,495 hrs (2,275 de Bongo Cat)</span></div>
         <div class="bar"><div class="fill" data-w="58%"></div></div>
       </div>
       <div class="stat-bar">

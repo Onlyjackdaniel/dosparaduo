@@ -375,6 +375,7 @@ NAV = """<nav>
     <a href="/#inicio">Inicio</a>
     <a href="/#videos">Videos</a>
     <a href="__HOME__resenas/">Reseñas</a>
+    <a href="__HOME__listas/">Juegos para dos</a>
     <a href="__HOME__blog/">Blog</a>
     <a href="__HOME__merch.html">Merch</a>
     <a href="__HOME__apoyo.html">Apóyanos</a>
@@ -682,7 +683,7 @@ def render_page(r, solo=False):
         .replace('__HORASCHIP__', '' if r.get('manual') else f'<span class="chip">{r["horas"] or "?"} hrs jugadas</span>')
         .replace('__FECHA__', fecha_es(r['fecha']))
         .replace('__CONTENIDO__', sanitize_html(r['html']))
-        .replace('__STEAMLINK__', '' if r.get('manual') else f'<a class="steam-link fx-btn" href="https://steamcommunity.com/id/Onlyjackdaniel/recommended/{app}/" target="_blank" rel="noopener">Ver en Steam ↗</a>')
+        .replace('__STEAMLINK__', '' if r.get('manual') else f'<a class="steam-link fx-btn" href="https://steamcommunity.com/id/Onlyjackdaniel/recommended/{app}/" target="_blank" rel="noopener">Leer la reseña de Jack en Steam ↗</a>')
         .replace('__PATITAS__', patitas_html(s))
             .replace('__VIDEO__', video_html)
         .replace('__VIDEOSCHEMA__', videoschema))
